@@ -1,0 +1,616 @@
+{
+  "name": "Community Services AI Respond",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WF1: تحليل الطلب + فحص الأمان\nPOST /webhook/analyze-request\nيستقبل: {title, description}\nيرجّع: {is_safe, category, urgency_level, confidence_score}",
+        "height": 150,
+        "width": 560,
+        "color": 4
+      },
+      "id": "e07a2da3-7b03-418f-bf22-f23c3acdfbc0",
+      "name": "WF1 - Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        64,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "analyze-request",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b7e0e5e5-786d-4787-a494-ef2a6aace1a3",
+      "name": "WF1 - Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        208
+      ],
+      "webhookId": "1b98f2e0-9bd9-4de3-a01d-85c23f6e8ffd"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=أنت مساعد في منصة تساعد ذوي الاحتياجات. حلل الطلب التالي:\nالعنوان: {{ $json.body.title }}\nالوصف: {{ $json.body.description }}\n\nالقواعد:\n- category لازم تكون واحدة من: طبي / صيدلية، توصيل، مرافقة، تقني، أخرى\n- urgency_level لازم تكون واحدة من: عادي، متوسط، عاجل\n- الطلب الطبي اللي فيه \"النهاردة\" أو \"ضروري\" يبقى \"عاجل\"\n- is_safe = false لو فيه إساءة أو احتيال أو طلب فلوس أو محتوى مشبوه\n- confidence_score رقم من 0 لـ 1\nرجّع JSON فقط.",
+        "hasOutputParser": true
+      },
+      "id": "f5e1741c-3788-4f99-9f02-75f557b44bc8",
+      "name": "WF1 - Analyze Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        384,
+        208
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"is_safe\": true, \"category\": \"طبي / صيدلية\", \"urgency_level\": \"عاجل\", \"confidence_score\": 0.94}"
+      },
+      "id": "f5ff8d5f-f723-4077-8437-cb22ae7ad27c",
+      "name": "WF1 - Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const CATS = [\"طبي / صيدلية\",\"توصيل\",\"مرافقة\",\"تقني\",\"أخرى\"];\nconst URG = [\"عادي\",\"متوسط\",\"عاجل\"];\nconst o = $input.first().json.output || {};\nreturn [{ json: {\n  is_safe: o.is_safe !== false,\n  category: CATS.includes(o.category) ? o.category : \"أخرى\",\n  urgency_level: URG.includes(o.urgency_level) ? o.urgency_level : \"متوسط\",\n  confidence_score: Number(o.confidence_score) || 0\n}}];"
+      },
+      "id": "4260046c-4d03-4379-9834-05365ba790dc",
+      "name": "WF1 - Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// الـ AI وقع أو اتأخر: رد افتراضي عشان الموقع يكمل شغل\nreturn [{ json: { is_safe: true, category: \"أخرى\", urgency_level: \"متوسط\", confidence_score: 0 } }];"
+      },
+      "id": "5125b4ac-f518-4f19-97d6-bb09173c14af",
+      "name": "WF1 - Fallback (AI error)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "3f7c6880-8c9d-4d6f-a3ba-a5d81304f782",
+      "name": "WF1 - Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## WF2: فحص رسائل الشات\nPOST /webhook/check-content\nيستقبل: {text}\nيرجّع: {is_safe, reason}",
+        "height": 150,
+        "width": 560,
+        "color": 4
+      },
+      "id": "8fd9630d-c68d-4278-adcf-903f4bb749bd",
+      "name": "WF2 - Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        64,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "check-content",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "64bd4383-6bf6-4161-8819-c818af1432b8",
+      "name": "WF2 - Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        864
+      ],
+      "webhookId": "8ae0f262-e503-404d-9889-b08ff4e56bf8"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=افحص النص ده:\n{{ $json.body.text }}\n\nis_safe = false لو فيه إساءة أو تهديد أو احتيال أو طلب فلوس أو بيانات حساسة.\nاكتب سبب قصير في reason. رجّع JSON فقط.",
+        "hasOutputParser": true
+      },
+      "id": "a6af4395-74ae-4183-b11a-6081fcc75d10",
+      "name": "WF2 - Safety Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        384,
+        864
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"is_safe\": true, \"reason\": \"سبب قصير\"}"
+      },
+      "id": "24281028-6e2c-4c1b-978e-a4a1afe451e9",
+      "name": "WF2 - Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        1040
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const o = $input.first().json.output || {};\nreturn [{ json: { is_safe: o.is_safe !== false, reason: o.reason || \"\" } }];"
+      },
+      "id": "0074cfab-c347-4098-bb00-f251eecfe132",
+      "name": "WF2 - Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { is_safe: true, reason: \"AI unavailable\" } }];"
+      },
+      "id": "5419dc47-e662-4d0d-b019-a6f4938cc4e8",
+      "name": "WF2 - Fallback (AI error)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "8579ed3a-945a-4075-897e-6c422666ff39",
+      "name": "WF2 - Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## WF3: ترشيح أفضل 10 متطوعين\nPOST /webhook/match-volunteers\nمن غير LLM: مهارة 50% + قرب 30% + تقييم 20%\nيرجّع: {recommended_volunteer_ids: [...]}",
+        "height": 150,
+        "width": 560,
+        "color": 4
+      },
+      "id": "d54d0e56-5f67-462b-8e2f-9642568e1161",
+      "name": "WF3 - Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        64,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "match-volunteers",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9ba0df87-c4ac-48a4-8bd6-9aa18ba9b0e0",
+      "name": "WF3 - Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        1504
+      ],
+      "webhookId": "d4d8b8af-6d28-43a8-981f-a008609ebfee"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst needed = ({\n  \"طبي / صيدلية\": [\"طبي\", \"توصيل\"],\n  \"توصيل\": [\"توصيل\"],\n  \"مرافقة\": [\"مرافقة\"],\n  \"تقني\": [\"تقني\", \"مساعدة تقنية\"]\n})[body.request_category] || [];\n\nconst rad = d => d * Math.PI / 180;\nfunction km(lat1, lng1, lat2, lng2) {\n  const R = 6371, dp = rad(lat2 - lat1), dl = rad(lng2 - lng1);\n  const x = Math.sin(dp / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dl / 2) ** 2;\n  return 2 * R * Math.asin(Math.sqrt(x));\n}\n\nconst scored = (body.volunteers || []).map(v => {\n  const skill = (v.skills || []).some(s => needed.includes(s)) ? 1 : 0;\n  const dist = Math.max(0, 1 - km(body.request_lat, body.request_lng, v.lat, v.lng) / 20);\n  const rate = (v.rating || 0) / 5;\n  return { id: v.user_id, score: 0.5 * skill + 0.3 * dist + 0.2 * rate };\n}).sort((a, b) => b.score - a.score).slice(0, 10);\n\nreturn [{ json: { recommended_volunteer_ids: scored.map(s => s.id) } }];"
+      },
+      "id": "4f356307-4224-4c29-abaf-2dfab3a60d9c",
+      "name": "WF3 - Score Volunteers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "46f790a0-0c31-49e1-acf5-da731c25bcc4",
+      "name": "WF3 - Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## WF4: الملخص الأسبوعي للأدمن\nPOST /webhook/weekly-summary\nيستقبل: {requests:[{city,category}], volunteers:[{name,completed_count}]}\nيرجّع: {summary}",
+        "height": 150,
+        "width": 560,
+        "color": 4
+      },
+      "id": "c30fc436-4fb5-4bcd-890c-1db7984063b7",
+      "name": "WF4 - Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        64,
+        1712
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "weekly-summary",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "83e2c335-cb1e-4481-afb6-1815273fca25",
+      "name": "WF4 - Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        80,
+        1904
+      ],
+      "webhookId": "06ad75a8-04a7-409f-96d0-bba546f6f934"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nconst reqs = b.requests || [];\n\nconst count = (arr, key) => arr.reduce((m, x) => (m[x[key]] = (m[x[key]] || 0) + 1, m), {});\nconst top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0] || [\"-\", 0];\n\nconst city = top(count(reqs, \"city\"));\nconst cat = top(count(reqs, \"category\"));\n\nconst vols = [...(b.volunteers || [])]\n  .sort((a, b) => b.completed_count - a.completed_count)\n  .slice(0, 3)\n  .map(v => ({\n    name: v.name,\n    completed_count: v.completed_count\n  }));\n\nreturn [\n  {\n    json: {\n      total_requests: reqs.length,\n      most_needed_city: {\n        name: city[0],\n        requests_count: city[1]\n      },\n      top_category: {\n        name: cat[0],\n        requests_count: cat[1]\n      },\n      top_volunteers: vols\n    }\n  }\n];"
+      },
+      "id": "ecd807bf-fd55-456a-a0a7-b99997cb0f95",
+      "name": "WF4 - Build Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        1904
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "89fb111e-5114-4010-acb3-b73538a645ee",
+      "name": "WF4 - Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        1904
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        352,
+        384
+      ],
+      "id": "83b0d579-5a43-4222-809c-d8e9a58ccb07",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        352,
+        1056
+      ],
+      "id": "2e10716a-b7de-481a-a478-aa3fa5e838ed",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>التقرير الأسبوعي للأدمن</title>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n    body {\n      font-family: \"Segoe UI\", Tahoma, Arial, sans-serif;\n      background: #f4f6f9;\n      color: #1f2937;\n      padding: 28px 16px;\n      line-height: 1.6;\n    }\n    .container {\n      max-width: 780px;\n      margin: 0 auto;\n      background: #ffffff;\n      border-radius: 16px;\n      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);\n      overflow: hidden;\n      border: 1px solid #e5e7eb;\n    }\n    .header {\n      background: linear-gradient(135deg, #0f766e, #115e59);\n      color: #ffffff;\n      padding: 24px 28px;\n    }\n    .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }\n    .header p { font-size: 13px; opacity: 0.9; }\n    .content { padding: 24px 28px; }\n    .grid {\n      display: grid;\n      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));\n      gap: 16px;\n      margin-bottom: 28px;\n    }\n    .card {\n      background: #f9fafb;\n      border: 1px solid #e5e7eb;\n      border-radius: 12px;\n      padding: 18px;\n    }\n    .card-label { font-size: 13px; color: #6b7280; margin-bottom: 6px; }\n    .card-value { font-size: 24px; font-weight: 700; color: #0f766e; }\n    .card-sub { font-size: 13px; color: #374151; margin-top: 4px; }\n    .section-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; color: #111827; }\n    table {\n      width: 100%;\n      border-collapse: collapse;\n      border-radius: 12px;\n      overflow: hidden;\n      border: 1px solid #e5e7eb;\n    }\n    th, td {\n      padding: 12px 16px;\n      text-align: right;\n      border-bottom: 1px solid #e5e7eb;\n      font-size: 14px;\n    }\n    th { background: #f3f4f6; font-weight: 700; color: #374151; }\n    tr:last-child td { border-bottom: none; }\n    .badge {\n      display: inline-block;\n      background: #ccfbf1;\n      color: #0f766e;\n      font-weight: 600;\n      padding: 3px 10px;\n      border-radius: 999px;\n      font-size: 12px;\n    }\n    .footer {\n      background: #f9fafb;\n      padding: 14px 28px;\n      font-size: 12px;\n      color: #6b7280;\n      border-top: 1px solid #e5e7eb;\n      text-align: center;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h1>الملخص الأسبوعي للخدمات المجتمعية</h1>\n      <p>تقرير الأداء والاحتياج الأسبوعي للإدارة</p>\n    </div>\n\n    <div class=\"content\">\n      <div class=\"grid\">\n        <div class=\"card\">\n          <div class=\"card-label\">إجمالي الطلبات</div>\n          <div class=\"card-value\">{{ $('WF4 - Build Summary').first().json.total_requests ?? 0 }}</div>\n          <div class=\"card-sub\">خلال الأسبوع الحالي</div>\n        </div>\n\n        <div class=\"card\">\n          <div class=\"card-label\">أكثر منطقة احتياجاً</div>\n          <div class=\"card-value\">{{ $('WF4 - Build Summary').first().json.most_needed_city?.name ?? '-' }}</div>\n          <div class=\"card-sub\">{{ $('WF4 - Build Summary').first().json.most_needed_city?.requests_count ?? 0 }} طلب</div>\n        </div>\n\n        <div class=\"card\">\n          <div class=\"card-label\">أكثر تصنيف طلباً</div>\n          <div class=\"card-value\">{{ $('WF4 - Build Summary').first().json.top_category?.name ?? '-' }}</div>\n          <div class=\"card-sub\">{{ $('WF4 - Build Summary').first().json.top_category?.requests_count ?? 0 }} طلب</div>\n        </div>\n      </div>\n\n      <div class=\"section-title\">أنشط المتطوعين</div>\n      <table>\n        <thead>\n          <tr>\n            <th>#</th>\n            <th>اسم المتطوع</th>\n            <th>الطلبات المكتملة</th>\n          </tr>\n        </thead>\n        <tbody>\n          {{ $('WF4 - Build Summary').first().json.top_volunteers.map((v, i) => `<tr><td>${i + 1}</td><td>${v.name}</td><td><span class=\"badge\">${v.completed_count} طلب</span></td></tr>`).join('') }}\n        </tbody>\n      </table>\n    </div>\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        1904
+      ],
+      "id": "3ff36999-c804-484b-9a26-a723303cab34",
+      "name": "HTML"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WF1 - Webhook": {
+      "main": [
+        [
+          {
+            "node": "WF1 - Analyze Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 - Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "WF1 - Analyze Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 - Analyze Chain": {
+      "main": [
+        [
+          {
+            "node": "WF1 - Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF1 - Fallback (AI error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 - Normalize": {
+      "main": [
+        [
+          {
+            "node": "WF1 - Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 - Fallback (AI error)": {
+      "main": [
+        [
+          {
+            "node": "WF1 - Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF2 - Webhook": {
+      "main": [
+        [
+          {
+            "node": "WF2 - Safety Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF2 - Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "WF2 - Safety Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF2 - Safety Chain": {
+      "main": [
+        [
+          {
+            "node": "WF2 - Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF2 - Fallback (AI error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF2 - Normalize": {
+      "main": [
+        [
+          {
+            "node": "WF2 - Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF2 - Fallback (AI error)": {
+      "main": [
+        [
+          {
+            "node": "WF2 - Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 - Webhook": {
+      "main": [
+        [
+          {
+            "node": "WF3 - Score Volunteers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 - Score Volunteers": {
+      "main": [
+        [
+          {
+            "node": "WF3 - Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 - Webhook": {
+      "main": [
+        [
+          {
+            "node": "WF4 - Build Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 - Build Summary": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WF1 - Analyze Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WF2 - Safety Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "WF4 - Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "eacf067d-5839-4a39-8bcd-fd15c335cab2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8cfd297726132df6206d41ab7fcb0f6d834438fffa223fe3ee8dfbb88334709f"
+  },
+  "nodeGroups": [],
+  "id": "lfQopgU4SFXswlbW",
+  "tags": []
+}
