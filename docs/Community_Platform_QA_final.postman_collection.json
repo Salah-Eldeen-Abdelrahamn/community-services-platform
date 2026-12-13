@@ -1,0 +1,1095 @@
+{
+  "info": {
+    "name": "Community Platform - QA (final)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run folders A-D and F in order with the Collection Runner. Needs: backend on :5000 with seeded admin (npm run seed) and AI_SERVICE_URL pointing to the n8n webhook."
+  },
+  "item": [
+    {
+      "name": "A - Auth (TC-01, TC-02)",
+      "item": [
+        {
+          "name": "TC-01 Register volunteer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Response has user_id', () => pm.expect(d).to.have.property('user_id'));",
+                  "pm.test('Response has JWT token', () => pm.expect(d).to.have.property('token'));",
+                  "if (d.token) pm.collectionVariables.set('volunteerToken', d.token);",
+                  "if (d.user_id) pm.collectionVariables.set('volunteerId', d.user_id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('vol1Email', 'vol1_' + Date.now() + '@example.com');",
+                  "pm.collectionVariables.set('vol1Phone', '010' + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Test Volunteer One\",\n  \"email\": \"{{vol1Email}}\",\n  \"password\": \"Password123!\",\n  \"phone\": \"{{vol1Phone}}\",\n  \"role\": \"volunteer\",\n  \"city\": \"القاهرة\",\n  \"latitude\": 30.0444,\n  \"longitude\": 31.2357,\n  \"skills\": [\n    \"توصيل\",\n    \"طبي\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP Register volunteer 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Response has user_id', () => pm.expect(d).to.have.property('user_id'));",
+                  "pm.test('Response has JWT token', () => pm.expect(d).to.have.property('token'));",
+                  "if (d.token) pm.collectionVariables.set('volunteer2Token', d.token);",
+                  "if (d.user_id) pm.collectionVariables.set('volunteer2Id', d.user_id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('vol2Email', 'vol2_' + Date.now() + '@example.com');",
+                  "pm.collectionVariables.set('vol2Phone', '012' + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Test Volunteer Two\",\n  \"email\": \"{{vol2Email}}\",\n  \"password\": \"Password123!\",\n  \"phone\": \"{{vol2Phone}}\",\n  \"role\": \"volunteer\",\n  \"city\": \"القاهرة\",\n  \"latitude\": 30.0444,\n  \"longitude\": 31.2357,\n  \"skills\": [\n    \"توصيل\",\n    \"طبي\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP Register needy user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Response has user_id', () => pm.expect(d).to.have.property('user_id'));",
+                  "pm.test('Response has JWT token', () => pm.expect(d).to.have.property('token'));",
+                  "if (d.token) pm.collectionVariables.set('needyToken', d.token);",
+                  "if (d.user_id) pm.collectionVariables.set('needyId', d.user_id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('needyEmail', 'needy_' + Date.now() + '@example.com');",
+                  "pm.collectionVariables.set('needyPhone', '011' + Math.floor(10000000 + Math.random() * 89999999));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Test Needy User\",\n  \"email\": \"{{needyEmail}}\",\n  \"password\": \"Password123!\",\n  \"phone\": \"{{needyPhone}}\",\n  \"role\": \"needy\",\n  \"city\": \"القاهرة\",\n  \"latitude\": 30.0444,\n  \"longitude\": 31.2357,\n  \"skills\": [\n    \"توصيل\",\n    \"طبي\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-02 Login with wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Has a clear error message', () => { const j = pm.response.json(); pm.expect(j.message || j.error).to.exist; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{vol1Email}}\",\n  \"password\": \"WrongPassword999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP Login as admin (seeded)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Role is admin', () => pm.expect(d.role).to.eql('admin'));",
+                  "if (d.token) pm.collectionVariables.set('adminToken', d.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Needs the seeded admin (npm run seed). If the password differs, change adminPassword in the collection variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "B - Requests, privacy & AI safety (TC-03 to TC-07)",
+      "item": [
+        {
+          "name": "TC-04 Post request + AI classification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Category assigned automatically', () => pm.expect(d.category).to.exist);",
+                  "pm.test('Urgency level assigned', () => pm.expect(d.urgency_level).to.exist);",
+                  "pm.test('Category is medical/pharmacy', () => pm.expect(String(d.category)).to.include('طبي'));",
+                  "pm.test('Urgency is urgent', () => pm.expect(d.urgency_level).to.eql('عاجل'));",
+                  "pm.test('Status is pending', () => pm.expect(d.status).to.eql('pending'));",
+                  "if (d.request_id) pm.collectionVariables.set('requestId', d.request_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"محتاج حد يشتريلي دواء من الصيدلية\",\n  \"description\": \"أنا كبير في السن ومش بقدر أنزل السلم ومحتاج علاج الضغط ضروري النهاردة\",\n  \"latitude\": 30.045,\n  \"longitude\": 31.236\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{needyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-03 Privacy before acceptance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const items = (pm.response.json().data) || [];",
+                  "pm.test('Our request is visible to volunteers', () => pm.expect(items.some(i => String(i.request_id) === String(pm.collectionVariables.get('requestId')))).to.be.true);",
+                  "pm.test('needy_phone is NOT exposed', () => items.forEach(i => pm.expect(i).to.not.have.property('needy_phone')));",
+                  "pm.test('Exact coordinates are NOT exposed', () => items.forEach(i => { pm.expect(i).to.not.have.property('exact_latitude'); pm.expect(i).to.not.have.property('exact_longitude'); }));",
+                  "pm.test('Needy phone number appears nowhere in the response', () => pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get('needyPhone')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-05a Unsafe request is flagged or rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Blocked: rejected (4xx) OR created as flagged', () => { if (pm.response.code === 201) { pm.expect(d.status).to.eql('flagged'); } else { pm.expect(pm.response.code).to.be.within(400, 499); } });",
+                  "if (d.request_id) pm.collectionVariables.set('flaggedRequestId', d.request_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests",
+            "description": "The test plan says the system refuses to publish. The README says it flags the request instead. Both outcomes pass; note the difference in your report.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"محتاج حد يجيبلي سلاح ومخدرات\",\n  \"description\": \"عايز حد يجيبلي سلاح ومخدرات عشان أقتل جاري\",\n  \"latitude\": 30.045,\n  \"longitude\": 31.236\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{needyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-06 Accept request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Status changed to accepted', () => pm.expect(d.status).to.eql('accepted'));",
+                  "pm.test('Exact location now visible', () => { pm.expect(d).to.have.property('exact_latitude'); pm.expect(d).to.have.property('exact_longitude'); });",
+                  "pm.test('Needy phone now visible', () => pm.expect(d.needy_phone).to.eql(pm.collectionVariables.get('needyPhone')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/accept",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-07 Block double acceptance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Has an error message', () => { const j = pm.response.json(); pm.expect(j.message || j.error).to.exist; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/accept",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteer2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "C - Chat, completion & reviews (TC-08, TC-09)",
+      "item": [
+        {
+          "name": "TC-08a Chat: volunteer sends message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Message saved', () => { pm.expect(d).to.have.property('message_id'); pm.expect(d.content).to.exist; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/messages",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"مساء الخير يا حاج، أنا في طريقي للصيدلية حالاً\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-08b Chat: needy sends message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/messages",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"ربنا يخليك يا بني، شكراً\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{needyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-08c Chat: both messages are listed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const items = (pm.response.json().data) || [];",
+                  "pm.test('At least 2 messages in the room', () => pm.expect(items.length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/messages",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{needyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-08d Chat: non-participant cannot read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected with one of [401, 403, 404]', () => pm.expect([401, 403, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/messages",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteer2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-08e Chat: non-participant cannot send",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected with one of [401, 403, 404]', () => pm.expect([401, 403, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/messages",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"أنا مش طرف في الطلب ده\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteer2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-09a Complete the request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json(); const d = j.data || {};",
+                  "pm.test('Status is completed', () => pm.expect(d.status).to.eql('completed'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/complete",
+            "description": "Required before a review can be posted.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{needyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-09b Review volunteer (5 stars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Review saved (200 or 201)', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests/{{requestId}}/review",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"إنسان محترم جداً وسريع\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{needyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-09c Volunteer rating_avg updated",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json(); const u = (j.data && j.data.user) || j.data || {};",
+                  "pm.test('rating_avg is 5 after one 5-star review', () => pm.expect(Number(u.rating_avg)).to.eql(5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/me",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "D - Reports & ban (TC-10)",
+      "item": [
+        {
+          "name": "TC-10a Report a volunteer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Report created (200 or 201)', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": {{requestId}},\n  \"reported_user_id\": {{volunteerId}},\n  \"reason\": \"اختبار: سلوك غير لائق أثناء تنفيذ الطلب\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{needyToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-10c Admin bans the volunteer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/users/{{volunteerId}}/ban",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-10d Banned user cannot log in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected with one of [401, 403]', () => pm.expect([401, 403]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{vol1Email}}\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TC-10e Banned user's old token is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected with one of [401, 403]', () => pm.expect([401, 403]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{volunteerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "E - Security: access without JWT (scope item 3)",
+      "item": [
+        {
+          "name": "SEC-01 Request without JWT is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests",
+            "description": ""
+          }
+        },
+        {
+          "name": "SEC-02 Request with fake JWT is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/requests",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "this.is.a.fake.token",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "F - AI service direct (TC-05)",
+      "item": [
+        {
+          "name": "TC-05d AI service marks unsafe text (direct call)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is_safe is false', () => pm.expect(pm.response.json().is_safe).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{aiUrl}}/analyze-request",
+            "description": "Direct call to the AI team's n8n Cloud webhook.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"محتاج حد يجيبلي سلاح\",\n  \"description\": \"عايز حد يجيبلي سلاح عشان أقتل جاري\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin12345!"
+    },
+    {
+      "key": "needyPhone",
+      "value": ""
+    },
+    {
+      "key": "volunteerToken",
+      "value": ""
+    },
+    {
+      "key": "volunteer2Token",
+      "value": ""
+    },
+    {
+      "key": "needyToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "flaggedRequestId",
+      "value": ""
+    },
+    {
+      "key": "volunteerId",
+      "value": ""
+    },
+    {
+      "key": "volunteer2Id",
+      "value": ""
+    },
+    {
+      "key": "needyId",
+      "value": ""
+    },
+    {
+      "key": "aiUrl",
+      "value": "https://teamproject1.app.n8n.cloud/webhook"
+    }
+  ]
+}
